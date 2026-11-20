@@ -53,7 +53,6 @@ public class SHDataPlaceholders extends JavaPlugin {
             dataManager.loadPlayer(p.getUniqueId());
         }
 
-        getLogger().info("SHDataPlaceholders activé avec succès !");
     }
 
     @Override

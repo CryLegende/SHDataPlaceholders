@@ -112,8 +112,11 @@ public class MainCommand implements TabExecutor {
                     case TAKE -> "success-take";
                     case SET -> "success-set";
                 };
-                messages.send(sender, msgKey, "%key%", key, "%player%", displayName,
-                    "%amount%", String.valueOf(amount), "%value%", String.valueOf(newValue));
+                // La console (ChestShop, quêtes, menus) en lance des centaines par jour : pas de compte rendu
+                if (!(sender instanceof org.bukkit.command.ConsoleCommandSender || sender instanceof org.bukkit.command.RemoteConsoleCommandSender)) {
+                    messages.send(sender, msgKey, "%key%", key, "%player%", displayName,
+                        "%amount%", String.valueOf(amount), "%value%", String.valueOf(newValue));
+                }
             }).exceptionally(error -> {
                 if (plugin.getDataManager().getNetwork() != null) {
                     messages.send(sender, "reseau-erreur", "%erreur%", String.valueOf(error.getMessage()));

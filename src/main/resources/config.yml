@@ -11,6 +11,8 @@
 #   /shdataplaceholders add <clé> <montant> <joueur>    Augmente la valeur d'un joueur.
 #   /shdataplaceholders take <clé> <montant> <joueur>   Réduit la valeur d'un joueur (ancien nom : remove).
 #   /shdataplaceholders set <clé> <montant> <joueur>    Fixe la valeur d'un joueur.
+#                                                       Depuis la console, add, take et set ne répondent qu'en cas
+#                                                       d'erreur.
 #   /shdataplaceholders info <joueur> [clé]             Affiche une valeur ou toutes les valeurs d'un joueur.
 #   /shdataplaceholders reload                          Relit ce fichier et messages.yml, relance la sauvegarde
 #                                                       automatique. Un fichier illisible ne change rien. Les clés de
