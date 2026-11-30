@@ -32,20 +32,20 @@ Avec **SHNetwork** installé (et `reseau.actif: true`, valeur par défaut), plus
 - le serveur qui modifie une valeur prévient les autres par le bus (sujet `reseau.canal`) : celui où le joueur est connecté relit la clé en base ;
 - les placeholders lisent la mémoire, jamais la base ; à l'arrivée d'un joueur ses valeurs sont relues une fois le départ de l'autre serveur confirmé par SHNetwork (d'ici là, valeur par défaut) ;
 - au départ d'un joueur, SHNetwork attend que les écritures en cours soient finies ;
-- `userdata/<uuid>.json` n'est plus lu ni écrit : `/shdataplaceholders import` les reprend une fois dans la base, sans écraser les valeurs déjà présentes.
+- `userdata/<uuid>.json` n'est ni lu ni écrit : `/shdataplaceholders import` les reprend une fois dans la base, sans écraser les valeurs déjà présentes.
 
-Sans SHNetwork, ou sans les clés `reseau` dans la configuration, le plugin se comporte comme avant : fichiers locaux. Si la base est injoignable, les commandes répondent par une erreur et les placeholders gardent la valeur par défaut. La table se crée toute seule au démarrage, ou à la main avec `sql/schema.sql`.
+Sans SHNetwork, ou sans les clés `reseau` dans la configuration, les valeurs restent locales, dans `userdata/<uuid>.json`. Si la base est injoignable, les commandes répondent par une erreur et les placeholders gardent la valeur par défaut. La table se crée toute seule au démarrage, ou à la main avec `sql/schema.sql`.
 
 ## Commandes
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
 | `/shdataplaceholders add <clé> <montant> <joueur>` | `/shdata`, `/statsdata` | Augmente la valeur d'un joueur. | `shdataplaceholders.admin.add` |
-| `/shdataplaceholders take <clé> <montant> <joueur>` | idem (ancien nom : `remove`) | Réduit la valeur d'un joueur. | `shdataplaceholders.admin.take` |
-| `/shdataplaceholders set <clé> <montant> <joueur>` | idem | Fixe la valeur d'un joueur. | `shdataplaceholders.admin.set` |
-| `/shdataplaceholders info <joueur> [clé]` | idem | Affiche une valeur ou toutes les valeurs d'un joueur, sans rien modifier. | `shdataplaceholders.admin.info` |
-| `/shdataplaceholders reload` | idem | Relit `config.yml` et `messages.yml`, relance la sauvegarde automatique. Un fichier illisible ne change rien. | `shdataplaceholders.admin.reload` |
-| `/shdataplaceholders import` | idem | Mode réseau : reprend les fichiers `userdata` dans la base partagée. | `shdataplaceholders.admin.import` |
+| `/shdataplaceholders take <clé> <montant> <joueur>` | `/shdata`, `/statsdata` | Réduit la valeur d'un joueur (l'ancien nom `remove` marche aussi). | `shdataplaceholders.admin.take` |
+| `/shdataplaceholders set <clé> <montant> <joueur>` | `/shdata`, `/statsdata` | Fixe la valeur d'un joueur. | `shdataplaceholders.admin.set` |
+| `/shdataplaceholders info <joueur> [clé]` | `/shdata`, `/statsdata` | Affiche une valeur ou toutes les valeurs d'un joueur, sans rien modifier. | `shdataplaceholders.admin.info` |
+| `/shdataplaceholders reload` | `/shdata`, `/statsdata` | Relit `config.yml` et `messages.yml`, relance la sauvegarde automatique. Un fichier illisible ne change rien. | `shdataplaceholders.admin.reload` |
+| `/shdataplaceholders import` | `/shdata`, `/statsdata` | Mode réseau : reprend les fichiers `userdata` dans la base partagée. | `shdataplaceholders.admin.import` |
 
 Sans argument, ou avec une sous-commande inconnue, une ligne d'usage ne liste que les sous-commandes permises à l'expéditeur. Toutes les sous-commandes marchent depuis la console.
 
@@ -63,7 +63,7 @@ Sans argument, ou avec une sous-commande inconnue, une ligne d'usage ne liste qu
 
 ## Messages
 
-Les textes sont dans `messages.yml`. Au premier démarrage avec cette version, il est créé à partir de la section `messages` du `config.yml` existant, qui n'est plus lue ensuite.
+Les textes sont dans `messages.yml`. Au premier démarrage, il est créé à partir du jar et reprend les textes de la section `messages` d'un `config.yml` qui en contient une.
 
 ## Configuration
 
