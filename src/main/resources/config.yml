@@ -55,7 +55,7 @@ reseau:
   # Table des comptes connus du réseau (colonnes name en minuscules et display_name), pour retrouver par son pseudo
   # un joueur hors ligne qui n'est jamais venu sur ce serveur. Vide : seuls les joueurs connectés sur le réseau
   # ou déjà venus sur ce serveur sont retrouvés.
-  table-comptes: "minecraft.comptes"
+  table-comptes: "Global.sh_track_firstseen"
   base-de-donnees:
     url: "jdbc:mariadb://127.0.0.1:3306/minecraft"
     utilisateur: shdataplaceholders

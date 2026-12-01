@@ -6,13 +6,16 @@ import org.Cry_Legende.sHDataPlaceholders.network.ShNetworkLink;
 import org.Cry_Legende.sHDataPlaceholders.network.ValuesDatabase;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,15 +27,17 @@ public class SHDataPlaceholders extends JavaPlugin {
     private DataManager dataManager;
     private Messages messages;
     private BukkitTask autosaveTask;
+    /** Réglages de config.yml, complétés par les options nouvelles du jar. */
+    private volatile YamlConfiguration config = new YamlConfiguration();
 
     @Override
     public void onEnable() {
         instance = this;
 
-        saveDefaultConfig();
+        YamlConfiguration settings = loadConfigFile();
         this.messages = new Messages(this);
         this.dataManager = new DataManager(this);
-        loadMessages();
+        loadMessages(settings);
         enableNetwork();
 
         MainCommand command = new MainCommand(this);
@@ -103,20 +108,42 @@ public class SHDataPlaceholders extends JavaPlugin {
         }
     }
 
-    /** Lecture de messages.yml au démarrage : chaque fichier illisible est signalé, les défauts du jar prennent le relais. */
-    private void loadMessages() {
+    @Override
+    public FileConfiguration getConfig() {
+        return config;
+    }
+
+    /**
+     * Lecture de config.yml au démarrage, complété par les options nouvelles du jar. Illisible : signalé, les valeurs
+     * du jar prennent le relais.
+     *
+     * @return config.yml lu, ou null s'il est illisible
+     */
+    private YamlConfiguration loadConfigFile() {
         try {
-            YamlConfiguration settings = new YamlConfiguration();
-            YamlConfiguration parsed = null;
-            try {
-                settings.load(new File(getDataFolder(), "config.yml"));
-                parsed = settings;
-            } catch (IOException | InvalidConfigurationException e) {
-                getLogger().severe("config.yml illisible : " + e.getMessage());
-            }
-            messages.use(messages.read(parsed));
+            config = FichierConfig.charger(this, "config.yml");
+            return config;
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().severe("messages.yml illisible, textes par défaut utilisés : " + e.getMessage());
+            getLogger().severe("config.yml illisible : " + reason(e).getMessage());
+            YamlConfiguration empty = new YamlConfiguration();
+            try (InputStream in = getResource("config.yml")) {
+                if (in != null) {
+                    empty.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                }
+            } catch (IOException ignored) {
+                // jar illisible : aucune valeur par défaut
+            }
+            config = empty;
+            return null;
+        }
+    }
+
+    /** Lecture de messages.yml au démarrage : chaque fichier illisible est signalé, les défauts du jar prennent le relais. */
+    private void loadMessages(YamlConfiguration settings) {
+        try {
+            messages.use(messages.read(settings));
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe("messages.yml illisible, textes par défaut utilisés : " + reason(e).getMessage());
         }
     }
 
@@ -128,9 +155,9 @@ public class SHDataPlaceholders extends JavaPlugin {
      */
     List<String> reloadAll() {
         List<String> errors = new ArrayList<>();
-        YamlConfiguration newSettings = new YamlConfiguration();
+        YamlConfiguration newSettings;
         try {
-            newSettings.load(new File(getDataFolder(), "config.yml"));
+            newSettings = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
             newSettings = null;
             errors.add(describe("config.yml", e));
@@ -144,15 +171,20 @@ public class SHDataPlaceholders extends JavaPlugin {
         if (!errors.isEmpty()) {
             return errors;
         }
-        reloadConfig();
+        config = newSettings;
         dataManager.reload();
         messages.use(newMessages);
         scheduleAutosave();
         return errors;
     }
 
+    /** FichierConfig préfixe le nom du fichier : l'erreur d'origine est dans la cause. */
+    private static Throwable reason(Exception e) {
+        return e.getCause() instanceof InvalidConfigurationException cause ? cause : e;
+    }
+
     private static String describe(String file, Exception e) {
-        String reason = String.valueOf(e.getMessage()).strip();
+        String reason = String.valueOf(reason(e).getMessage()).strip();
         int newline = reason.indexOf('\n');
         return file + "\n" + (newline < 0 ? reason : reason.substring(0, newline));
     }

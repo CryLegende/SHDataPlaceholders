@@ -33,19 +33,16 @@ final class Messages {
     }
 
     /**
-     * Lit messages.yml sans rien appliquer. Au premier démarrage le fichier est créé à partir du jar et reprend les
-     * textes que config.yml contenait dans sa section messages (préfixe compris).
+     * Lit messages.yml sans rien appliquer, complété par les textes nouveaux du jar. Au premier démarrage le fichier
+     * est créé à partir du jar et reprend les textes que config.yml contenait dans sa section messages (préfixe
+     * compris).
      *
      * @param settings config.yml lu, ou null s'il est illisible
      */
     YamlConfiguration read(YamlConfiguration settings) throws IOException, InvalidConfigurationException {
         File file = new File(plugin.getDataFolder(), "messages.yml");
         boolean fresh = !file.exists();
-        if (fresh) {
-            plugin.saveResource("messages.yml", false);
-        }
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(file);
+        YamlConfiguration yaml = FichierConfig.charger(plugin, "messages.yml");
         if (fresh && settings != null) {
             migrate(settings, yaml);
             yaml.save(file);
