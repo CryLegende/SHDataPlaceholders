@@ -1,7 +1,7 @@
 name: SHDataPlaceholders
 version: '${project.version}'
 main: org.Cry_Legende.sHDataPlaceholders.SHDataPlaceholders
-api-version: '1.20'
+api-version: '1.21'
 author: Cry_Legende
 description: Valeurs numériques par joueur (add, take, set) exposées en placeholders %shdataplaceholders_<clé>%.
 depend: [PlaceholderAPI]
