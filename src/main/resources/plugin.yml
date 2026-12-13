@@ -5,19 +5,11 @@ api-version: '1.20'
 author: Cry_Legende
 description: Valeurs numériques par joueur (add, take, set) exposées en placeholders %shdataplaceholders_<clé>%.
 depend: [PlaceholderAPI]
-# SHNetwork est facultatif : sans lui, les valeurs restent locales (userdata/<uuid>.json).
-softdepend: [SHNetwork]
-# Chargées par Paper dans le classloader du plugin : le serveur n'embarque que les pilotes MySQL et SQLite.
-# Seul le mode réseau (valeurs en MariaDB) s'en sert.
-libraries:
-  - com.zaxxer:HikariCP:5.1.0
-  - org.mariadb.jdbc:mariadb-java-client:3.4.1
-
 commands:
   shdataplaceholders:
     description: Gérer les valeurs par joueur exposées en placeholders
     aliases: [shdata, statsdata]
-    usage: /shdataplaceholders <add|take|set|reload|import|info>
+    usage: /shdataplaceholders <add|take|set|reload|info>
 
 permissions:
   shdataplaceholders.admin:
@@ -28,7 +20,6 @@ permissions:
       shdataplaceholders.admin.take: true
       shdataplaceholders.admin.set: true
       shdataplaceholders.admin.reload: true
-      shdataplaceholders.admin.import: true
       shdataplaceholders.admin.info: true
   shdataplaceholders.admin.add:
     description: Augmenter une valeur d'un joueur
@@ -41,9 +32,6 @@ permissions:
     default: op
   shdataplaceholders.admin.reload:
     description: Recharger config.yml et messages.yml
-    default: op
-  shdataplaceholders.admin.import:
-    description: Reprendre les fichiers userdata dans la base partagée (mode réseau)
     default: op
   shdataplaceholders.admin.info:
     description: Consulter les valeurs d'un joueur
