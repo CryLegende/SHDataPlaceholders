@@ -1,6 +1,5 @@
 package org.Cry_Legende.sHDataPlaceholders;
 
-import org.Cry_Legende.sHDataPlaceholders.network.NetworkData;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -8,22 +7,20 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-/** /shdataplaceholders add|take|set|reload|import|info */
+/** /shdataplaceholders add|take|set|reload|info */
 public class MainCommand implements TabExecutor {
 
     private static final String ADMIN = "shdataplaceholders.admin";
-    private static final List<String> SUBCOMMANDS = List.of("add", "take", "set", "reload", "import", "info");
+    private static final List<String> SUBCOMMANDS = List.of("add", "take", "set", "reload", "info");
 
     private final SHDataPlaceholders plugin;
 
@@ -63,7 +60,6 @@ public class MainCommand implements TabExecutor {
         }
         switch (sub) {
             case "reload" -> reload(sender);
-            case "import" -> importData(sender);
             case "info" -> info(sender, args);
             default -> modify(sender, sub, args);
         }
@@ -81,7 +77,6 @@ public class MainCommand implements TabExecutor {
             return;
         }
         messages.send(sender, "reload-ok");
-        messages.send(sender, "reload-network");
     }
 
     private void modify(CommandSender sender, String sub, String[] args) {
@@ -117,11 +112,6 @@ public class MainCommand implements TabExecutor {
                     messages.send(sender, msgKey, "%key%", key, "%player%", displayName,
                         "%amount%", String.valueOf(amount), "%value%", String.valueOf(newValue));
                 }
-            }).exceptionally(error -> {
-                if (plugin.getDataManager().getNetwork() != null) {
-                    messages.send(sender, "reseau-erreur", "%erreur%", String.valueOf(error.getMessage()));
-                }
-                return null;
             }));
     }
 
@@ -151,9 +141,6 @@ public class MainCommand implements TabExecutor {
                 }
                 messages.send(sender, "info-header", "%player%", displayName, "%count%", String.valueOf(values.size()));
                 values.forEach((name, value) -> messages.send(sender, "info-entry", "%key%", name, "%value%", String.valueOf(value)));
-            }).exceptionally(error -> {
-                messages.send(sender, "reseau-erreur", "%erreur%", String.valueOf(error.getMessage()));
-                return null;
             }));
     }
 
@@ -161,49 +148,17 @@ public class MainCommand implements TabExecutor {
     private void resolveTarget(CommandSender sender, String targetName, BiConsumer<UUID, String> action) {
         Messages messages = plugin.getMessages();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            NetworkData network = plugin.getDataManager().getNetwork();
-            UUID uuid;
-            String displayName;
-            if (network != null) {
-                // Avec SHNetwork : joueur de ce serveur, d'un autre serveur ou hors ligne, retrouvé sans recherche Mojang
-                Optional<NetworkData.Resolved> resolved = network.resolve(targetName);
-                if (resolved.isEmpty()) {
-                    messages.send(sender, "player-not-found");
-                    return;
-                }
-                uuid = resolved.get().uuid();
-                displayName = resolved.get().name();
-            } else {
-                @SuppressWarnings("deprecation")
-                OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
+            @SuppressWarnings("deprecation")
+            OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
 
-                if (target == null || (!target.hasPlayedBefore() && !target.isOnline())) {
-                    messages.send(sender, "player-not-found");
-                    return;
-                }
-
-                uuid = target.getUniqueId();
-                displayName = target.getName() != null ? target.getName() : targetName;
+            if (target == null || (!target.hasPlayedBefore() && !target.isOnline())) {
+                messages.send(sender, "player-not-found");
+                return;
             }
+
+            UUID uuid = target.getUniqueId();
+            String displayName = target.getName() != null ? target.getName() : targetName;
             action.accept(uuid, displayName);
-        });
-    }
-
-    /** /shdataplaceholders import : reprend les fichiers userdata dans la base partagée (une fois, sans écraser ce qui y est déjà). */
-    private void importData(CommandSender sender) {
-        Messages messages = plugin.getMessages();
-        NetworkData network = plugin.getDataManager().getNetwork();
-        if (network == null) {
-            messages.send(sender, "reseau-inactif");
-            return;
-        }
-        network.importFolder(new File(plugin.getDataFolder(), "userdata"), (counts, error) -> {
-            if (error != null) {
-                messages.send(sender, "reseau-import-erreur", "%erreur%", error);
-            } else {
-                messages.send(sender, "reseau-import", "%joueurs%", String.valueOf(counts[0]),
-                    "%ajoutees%", String.valueOf(counts[1]), "%deja%", String.valueOf(counts[2]));
-            }
         });
     }
 
