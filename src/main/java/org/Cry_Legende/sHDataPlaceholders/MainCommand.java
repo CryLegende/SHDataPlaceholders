@@ -112,6 +112,9 @@ public class MainCommand implements TabExecutor {
                     messages.send(sender, msgKey, "%key%", key, "%player%", displayName,
                         "%amount%", String.valueOf(amount), "%value%", String.valueOf(newValue));
                 }
+            }).exceptionally(e -> {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "modify " + displayName, e);
+                return null;
             }));
     }
 
@@ -141,6 +144,9 @@ public class MainCommand implements TabExecutor {
                 }
                 messages.send(sender, "info-header", "%player%", displayName, "%count%", String.valueOf(values.size()));
                 values.forEach((name, value) -> messages.send(sender, "info-entry", "%key%", name, "%value%", String.valueOf(value)));
+            }).exceptionally(e -> {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "info " + displayName, e);
+                return null;
             }));
     }
 
