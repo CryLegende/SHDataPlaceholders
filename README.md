@@ -12,6 +12,8 @@
 
 ---
 
+> **Archivé.** Ce plugin n'est plus installé : ses commandes, ses réglages et ses données vivent dans SHPlaceholderUtils (dépôt TopicflyOffi) depuis la version 2.6.0.
+
 ## Présentation
 
 Valeurs numériques par joueur (add, take, set) exposées en placeholders %shdataplaceholders_<clé>%.
